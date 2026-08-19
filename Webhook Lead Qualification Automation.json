@@ -1,0 +1,199 @@
+{
+  "name": "Webhook Lead Qualification Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "86e02953-3166-4358-8347-8dda297fad5b",
+              "name": "Name",
+              "value": "={{ $json.body.name }}",
+              "type": "string"
+            },
+            {
+              "id": "44b670dc-1574-43e4-b826-5d69670ea170",
+              "name": "Email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "b5052e31-f89f-4dc8-ae2b-cdcd183b30f5",
+              "name": "Budget",
+              "value": "={{ $json.body.budget }}",
+              "type": "string"
+            },
+            {
+              "id": "05a3b616-d08b-4df3-a655-4f9b61e04e1d",
+              "name": "Service",
+              "value": "={{ $json.body.service }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "a59139c1-94d7-4d15-b256-6d24d6e8e321",
+      "name": "Format Lead Data"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ac4aca30-ed2f-487b-b968-42954cb1d6fb",
+              "leftValue": "={{ $json.Budget }}",
+              "rightValue": 50000,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        0
+      ],
+      "id": "22a08fcd-a245-4bf6-8d2b-bea4c0984658",
+      "name": "Check Budget"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1ffcabe2-ff94-48c3-be76-446ed8331822",
+              "name": "Status",
+              "value": "Qualified Lead",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "744d94c7-d178-4ab1-92ad-d2c2fe31a5ca",
+      "name": "Qualified Lead"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d4a5baa1-858a-47ab-9b6c-3108458c814e",
+              "name": "Status",
+              "value": "Rejected Lead",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        96
+      ],
+      "id": "95e12dab-aa3f-4e0b-9f16-cadd3dbbf661",
+      "name": "Rejected  Lead"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-qualification",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0d3e26e2-c2c3-4d1e-a124-9dd89707074b",
+      "name": "Receive Lead",
+      "webhookId": "b0b495b8-aee7-4f7f-8c30-0a68fa69d3cd"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Format Lead Data": {
+      "main": [
+        [
+          {
+            "node": "Check Budget",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Budget": {
+      "main": [
+        [
+          {
+            "node": "Qualified Lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rejected  Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receive Lead": {
+      "main": [
+        [
+          {
+            "node": "Format Lead Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e4125891-7ca1-4f20-9a26-35e6251c832a",
+  "meta": {
+    "instanceId": "8620f184222f374ce9cb8b78372889ca174464e627f8c53f5459a7467b7ff1cb"
+  },
+  "nodeGroups": [],
+  "id": "Y0ub2xqEjWCIlynQ",
+  "tags": []
+}
